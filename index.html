@@ -1,441 +1,185 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Análisis Facial</title>
-<style>
-:root {
-  box-sizing: border-box;
-  padding-top: env(safe-area-inset-top, 0px);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-  --bg: #eef2ee;
-  --card: #fff;
-  --ink: #17251d;
-  --soft: #55665b;
-  --acc: #1f6b45;
-  --on: #fff;
-  --line: #c9d5cc;
-  --danger: #b33a3a;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #101813;
-    --card: #19241d;
-    --ink: #e8f0ea;
-    --soft: #a3b5a8;
-    --acc: #7fd1a4;
-    --on: #0d1c13;
-    --line: #33443a;
-    color-scheme: dark;
-  }
-}
-
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--ink);
-  font: 16px/1.5 system-ui, -apple-system, sans-serif;
-}
-
-main {
-  max-width: 32rem;
-  margin: auto;
-  padding: 1.25rem;
-}
-
-h1 {
-  font-size: 1.6rem;
-  margin: 0 0 .25rem;
-  font-weight: 700;
-}
-
-.sub {
-  color: var(--soft);
-  margin: 0 0 1.5rem;
-  font-size: 0.95rem;
-}
-
-.btn {
-  display: block;
-  width: 100%;
-  text-align: center;
-  padding: 0.9rem;
-  border-radius: 12px;
-  border: 0;
-  background: var(--acc);
-  color: var(--on);
-  font: 600 1rem system-ui;
-  cursor: pointer;
-}
-
-.btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.btn.secondary {
-  background: transparent;
-  border: 1.5px solid var(--line);
-  color: var(--ink);
-  margin-top: 0.6rem;
-}
-
-#file {
-  position: absolute;
-  opacity: 0;
-  width: 1px;
-  height: 1px;
-}
-
-.preview {
-  width: 100%;
-  max-height: 22rem;
-  object-fit: cover;
-  border-radius: 16px;
-  margin: 1rem 0;
-  background: var(--card);
-  border: 1px solid var(--line);
-}
-
-[hidden] { display: none !important; }
-
-.card {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  padding: 1rem 1.1rem;
-  margin: 0.7rem 0;
-}
-
-.score-box {
-  text-align: center;
-  padding: 1.4rem 1rem;
-  margin: 1rem 0;
-}
-
-.score-number {
-  font-size: 3.4rem;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-  margin: 0;
-}
-
-.score-range {
-  color: var(--soft);
-  font-size: 1rem;
-  margin-top: 0.3rem;
-}
-
-.label {
-  font-size: 0.78rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--soft);
-  margin-bottom: 0.25rem;
-}
-
-.desglose-item {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.45rem 0;
-  border-bottom: 1px solid var(--line);
-  font-size: 0.95rem;
-}
-
-.desglose-item:last-child {
-  border-bottom: none;
-}
-
-.desglose-item strong {
-  min-width: 7.5rem;
-  color: var(--soft);
-  font-weight: 500;
-}
-
-.list {
-  margin: 0.4rem 0 0;
-  padding-left: 1.1rem;
-}
-
-.list li {
-  margin: 0.25rem 0;
-}
-
-.indicacion {
-  margin-top: 0.8rem;
-}
-
-.indicacion h3 {
-  margin: 0 0 0.35rem;
-  font-size: 0.95rem;
-  color: var(--acc);
-}
-
-.indicacion p {
-  margin: 0;
-  font-size: 0.95rem;
-  line-height: 1.45;
-}
-
-.nota {
-  font-size: 0.88rem;
-  color: var(--soft);
-  margin-top: 1rem;
-  font-style: italic;
-}
-
-.loading {
-  text-align: center;
-  padding: 2rem 1rem;
-  color: var(--soft);
-}
-
-.error {
-  background: color-mix(in srgb, var(--danger) 12%, var(--card));
-  border: 1px solid color-mix(in srgb, var(--danger) 35%, var(--line));
-  color: var(--danger);
-  border-radius: 12px;
-  padding: 0.9rem 1rem;
-  margin: 1rem 0;
-}
-
-.footer {
-  text-align: center;
-  margin-top: 2.5rem;
-  font-size: 0.8rem;
-  color: var(--soft);
-}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#100e0c" />
+  <title>PSL Atelier — Lookmaxing Progress</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23100e0c'/><text x='16' y='22' text-anchor='middle' fill='%23d4b072' font-family='serif' font-size='16'>P</text></svg>">
 </head>
 <body>
-<main>
-  <h1>Análisis Facial</h1>
-  <p class="sub">Sube una foto frontal clara para obtener una evaluación de estructura y recomendaciones precisas.</p>
-
-  <input type="file" id="file" accept="image/*" capture="user">
-  <label for="file" class="btn" id="btn-subir">Seleccionar foto</label>
-
-  <img id="preview" class="preview" hidden alt="Vista previa">
-
-  <button class="btn" id="analizar" hidden disabled>Analizar foto</button>
-  <button class="btn secondary" id="otra" hidden>Elegir otra foto</button>
-
-  <div id="loading" class="loading" hidden>
-    Analizando estructura facial…
-  </div>
-
-  <div id="error" class="error" hidden></div>
-
-  <div id="resultado" hidden>
-    <div class="card score-box">
-      <div class="label">Puntuación estimada</div>
-      <p class="score-number" id="score">—</p>
-      <div class="score-range" id="rango"></div>
-    </div>
-
-    <div class="card">
-      <div class="label">Desglose</div>
-      <div id="desglose"></div>
-    </div>
-
-    <div class="card">
-      <div class="label">Puntos fuertes</div>
-      <ul class="list" id="fuertes"></ul>
-    </div>
-
-    <div class="card">
-      <div class="label">Puntos a mejorar</div>
-      <ul class="list" id="debiles"></ul>
-    </div>
-
-    <div class="card">
-      <div class="label">Indicaciones precisas</div>
-      
-      <div class="indicacion">
-        <h3>Posición de la lengua</h3>
-        <p id="ind-lengua"></p>
-      </div>
-
-      <div class="indicacion">
-        <h3>Presión</h3>
-        <p id="ind-presion"></p>
-      </div>
-
-      <div class="indicacion">
-        <h3>Masticación</h3>
-        <p id="ind-masticacion"></p>
-      </div>
-
-      <div class="indicacion">
-        <h3>Postura</h3>
-        <p id="ind-postura"></p>
-      </div>
-    </div>
-
-    <p class="nota" id="nota"></p>
-  </div>
-
-  <p class="footer">Análisis orientativo. No sustituye evaluación profesional.</p>
-</main>
-
-<script>
-const $ = id => document.getElementById(id);
-
-const fileInput = $("file");
-const preview = $("preview");
-const btnAnalizar = $("analizar");
-const btnOtra = $("otra");
-const btnSubir = $("btn-subir");
-const loading = $("loading");
-const errorBox = $("error");
-const resultado = $("resultado");
-
-let jpegBlob = null;
-
-function toJPEG(file) {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    const url = URL.createObjectURL(file);
-    img.onload = () => {
-      const canvas = document.createElement("canvas");
-      const maxSize = 1280;
-      let w = img.width;
-      let h = img.height;
-
-      if (w > maxSize || h > maxSize) {
-        if (w > h) {
-          h = Math.round(h * maxSize / w);
-          w = maxSize;
-        } else {
-          w = Math.round(w * maxSize / h);
-          h = maxSize;
-        }
-      }
-
-      canvas.width = w;
-      canvas.height = h;
-      const ctx = canvas.getContext("2d");
-      ctx.drawImage(img, 0, 0, w, h);
-
-      canvas.toBlob(blob => {
-        URL.revokeObjectURL(url);
-        if (!blob) return reject(new Error("No se pudo convertir la imagen"));
-        resolve(blob);
-      }, "image/jpeg", 0.88);
-    };
-    img.onerror = () => {
-      URL.revokeObjectURL(url);
-      reject(new Error("No se pudo leer la imagen"));
-    };
-    img.src = url;
-  });
-}
-
-fileInput.addEventListener("change", async e => {
-  const f = e.target.files[0];
-  if (!f) return;
-
-  preview.src = URL.createObjectURL(f);
-  preview.hidden = false;
-  btnAnalizar.hidden = false;
-  btnAnalizar.disabled = true;
-  btnOtra.hidden = false;
-  btnSubir.hidden = true;
-  resultado.hidden = true;
-  errorBox.hidden = true;
-
-  try {
-    jpegBlob = await toJPEG(f);
-    btnAnalizar.disabled = false;
-  } catch (err) {
-    errorBox.textContent = err.message;
-    errorBox.hidden = false;
-  }
-});
-
-btnOtra.addEventListener("click", () => {
-  fileInput.value = "";
-  jpegBlob = null;
-  preview.hidden = true;
-  btnAnalizar.hidden = true;
-  btnOtra.hidden = true;
-  btnSubir.hidden = false;
-  resultado.hidden = true;
-  errorBox.hidden = true;
-  loading.hidden = true;
-});
-
-btnAnalizar.addEventListener("click", async () => {
-  if (!jpegBlob) return;
-
-  btnAnalizar.disabled = true;
-  loading.hidden = false;
-  errorBox.hidden = true;
-  resultado.hidden = true;
-
-  try {
-    const buffer = await jpegBlob.arrayBuffer();
-    const res = await fetch("/api/analizar", {
-      method: "POST",
-      headers: { "Content-Type": "application/octet-stream" },
-      body: buffer
-    });
-
-    const data = await res.json();
-
-    if (!res.ok) {
-      throw new Error(data.error || "Error al analizar");
-    }
-
-    $("score").textContent = typeof data.puntuacion === "number" 
-      ? data.puntuacion.toFixed(1) 
-      : (data.puntuacion ?? "—");
-    $("rango").textContent = data.rango ? `Rango: ${data.rango}` : "";
-
-    const des = data.desglose || {};
-    const labels = {
-      armonia: "Armonía",
-      ojos: "Ojos",
-      mandibula_menton: "Mandíbula / Mentón",
-      pomulos: "Pómulos",
-      tejido_blando: "Tejido blando",
-      simetria: "Simetría"
-    };
-
-    $("desglose").innerHTML = Object.entries(labels)
-      .map(([key, label]) => `
-        <div class="desglose-item">
-          <strong>${label}</strong>
-          <span>${des[key] || "—"}</span>
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-inner">
+      <button class="brand" id="btn-home" type="button">
+        <div class="brand-mark">P</div>
+        <div class="brand-text">
+          <span class="brand-name">PSL Atelier</span>
+          <span class="brand-sub">Lookmaxing Progress</span>
         </div>
-      `).join("");
+      </button>
+      <div class="header-actions">
+        <button class="btn btn-ghost" id="btn-settings" type="button">Ajustes</button>
+        <button class="btn btn-primary" id="btn-new" type="button">+ Nuevo día</button>
+      </div>
+    </div>
+  </header>
 
-    $("fuertes").innerHTML = (data.puntos_fuertes || []).map(p => `<li>${p}</li>`).join("") || "<li>—</li>";
-    $("debiles").innerHTML = (data.puntos_debiles || []).map(p => `<li>${p}</li>`).join("") || "<li>—</li>";
+  <main class="main">
+    <!-- VIEW: LIST -->
+    <section id="view-list" class="view">
+      <div class="view-header">
+        <div>
+          <h1 class="title">Tu progreso</h1>
+          <p class="subtitle" id="days-count">0 días registrados</p>
+        </div>
+      </div>
+      <div id="days-list" class="days-list"></div>
+      <div id="empty-state" class="empty-state hidden">
+        <div class="empty-icon">◇</div>
+        <h2>Sin registros todavía</h2>
+        <p>Sube fotos de frente y perfiles. Cada día se guarda y Gemini te da un análisis sincero + plan de acciones.</p>
+        <button class="btn btn-primary" id="btn-empty-new" type="button">Crear primer día</button>
+      </div>
+    </section>
 
-    const ind = data.indicaciones || {};
-    $("ind-lengua").textContent = ind.lengua || "—";
-    $("ind-presion").textContent = ind.presion || "—";
-    $("ind-masticacion").textContent = ind.masticacion || "—";
-    $("ind-postura").textContent = ind.postura || "—";
+    <!-- VIEW: NEW DAY -->
+    <section id="view-new" class="view hidden">
+      <button class="back-link" id="btn-cancel-new" type="button">← Volver</button>
+      <h1 class="title">Nuevo registro</h1>
+      <p class="subtitle">Sube los tres ángulos si es posible. Cuantas más fotos, mejor el análisis.</p>
 
-    $("nota").textContent = data.nota || "";
+      <form id="form-new" class="form">
+        <div class="field">
+          <label class="label" for="input-date">Fecha</label>
+          <input type="date" id="input-date" class="input" required>
+        </div>
 
-    resultado.hidden = false;
-  } catch (err) {
-    errorBox.textContent = err.message || "No se pudo analizar la foto";
-    errorBox.hidden = false;
-  } finally {
-    loading.hidden = true;
-    btnAnalizar.disabled = false;
-  }
-});
-</script>
+        <div class="field">
+          <span class="label">Fotos</span>
+          <div class="photos-grid">
+            <div class="photo-slot" data-angle="front">
+              <span class="label">Frente</span>
+              <div class="photo-box" id="box-front">
+                <span class="photo-placeholder">Subir frente</span>
+                <img id="preview-front" class="photo-preview hidden" alt="Frente">
+                <button type="button" class="photo-remove hidden" data-angle="front">×</button>
+              </div>
+              <input type="file" id="file-front" accept="image/*" capture="user" class="hidden">
+            </div>
+            <div class="photo-slot" data-angle="left">
+              <span class="label">Lado izquierdo</span>
+              <div class="photo-box" id="box-left">
+                <span class="photo-placeholder">Subir lado izq.</span>
+                <img id="preview-left" class="photo-preview hidden" alt="Lado izquierdo">
+                <button type="button" class="photo-remove hidden" data-angle="left">×</button>
+              </div>
+              <input type="file" id="file-left" accept="image/*" capture="user" class="hidden">
+            </div>
+            <div class="photo-slot" data-angle="right">
+              <span class="label">Lado derecho</span>
+              <div class="photo-box" id="box-right">
+                <span class="photo-placeholder">Subir lado der.</span>
+                <img id="preview-right" class="photo-preview hidden" alt="Lado derecho">
+                <button type="button" class="photo-remove hidden" data-angle="right">×</button>
+              </div>
+              <input type="file" id="file-right" accept="image/*" capture="user" class="hidden">
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="label" for="input-notes">Notas (opcional)</label>
+          <textarea id="input-notes" class="input" rows="3" placeholder="Ej: llevo 3 semanas mewing, dormí mal, etc."></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="btn-save-day">Guardar día</button>
+          <button type="button" class="btn btn-ghost" id="btn-cancel-new-2">Cancelar</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- VIEW: DETAIL -->
+    <section id="view-detail" class="view hidden">
+      <div class="detail-top">
+        <button class="back-link" id="btn-back-list" type="button">← Volver al listado</button>
+        <button class="btn-text danger" id="btn-delete-day" type="button">Eliminar</button>
+      </div>
+
+      <div class="detail-header">
+        <div>
+          <h1 class="title" id="detail-date">—</h1>
+          <p class="notes-quote hidden" id="detail-notes"></p>
+        </div>
+        <div class="score-block hidden" id="detail-score-block">
+          <div class="score-num" id="detail-score">—</div>
+          <div class="score-label" id="detail-score-label"></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label">Fotos del día</span>
+        <div class="photos-grid" id="detail-photos">
+          <!-- filled by JS -->
+        </div>
+      </div>
+
+      <div id="analyze-zone" class="analyze-zone">
+        <button class="btn btn-primary" id="btn-analyze" type="button">Analizar fotos</button>
+        <p class="hint" id="analyze-hint"></p>
+      </div>
+
+      <div id="analysis-result" class="analysis-result hidden"></div>
+    </section>
+
+    <!-- VIEW: SETTINGS -->
+    <section id="view-settings" class="view hidden">
+      <button class="back-link" id="btn-cancel-settings" type="button">← Volver</button>
+      <h1 class="title">Ajustes</h1>
+      <p class="subtitle">Configura tu API Key de Gemini (Google AI Studio).</p>
+
+      <form id="form-settings" class="form">
+        <div class="field">
+          <label class="label" for="input-apikey">Gemini API Key</label>
+          <input type="password" id="input-apikey" class="input mono" placeholder="AIza..." autocomplete="off">
+          <p class="hint">Se guarda solo en tu navegador. Nunca se envía a ningún servidor nuestro.</p>
+        </div>
+
+        <div class="card info-card">
+          <strong>Cómo obtener la API Key</strong>
+          <ol>
+            <li>Entra a <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a></li>
+            <li>Inicia sesión con Google</li>
+            <li>Pulsa “Create API key”</li>
+            <li>Copia y pégala aquí</li>
+          </ol>
+          <p class="hint">Gemini 2.0 Flash tiene cuota gratuita generosa.</p>
+        </div>
+
+        <div class="card privacy-card">
+          <p>Tus fotos solo se envían a Google Gemini en el momento del análisis. El historial vive en tu dispositivo.</p>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Guardar</button>
+          <button type="button" class="btn btn-ghost" id="btn-cancel-settings-2">Cancelar</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>PSL Atelier · Lookmaxing Progress</p>
+    <p class="footer-sub">Análisis sincero · Sin productos · Solo hábitos</p>
+  </footer>
+
+  <script type="module" src="analizar.js"></script>
 </body>
 </html>
