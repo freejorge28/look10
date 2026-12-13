@@ -506,7 +506,7 @@ Estructura exacta del JSON:
   userText += `\n\nDevuelve ÚNICAMENTE el JSON pedido. Sé sincero y técnico.`
   parts.push({ text: userText })
 
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(apiKey)}`
 
   const res = await fetch(url, {
     method: 'POST',
