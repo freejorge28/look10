@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Análisis Facial</title>
+<style>
+:root {
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  --bg: #eef2ee;
+  --card: #fff;
+  --ink: #17251d;
+  --soft: #55665b;
+  --acc: #1f6b45;
+  --on: #fff;
+  --line: #c9d5cc;
+  --danger: #b33a3a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101813;
+    --card: #19241d;
+    --ink: #e8f0ea;
+    --soft: #a3b5a8;
+    --acc: #7fd1a4;
+    --on: #0d1c13;
+    --line: #33443a;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #101813;
+  --card: #19241d;
+  --ink: #e8f0ea;
+  --soft: #a3b5a8;
+  --acc: #7fd1a4;
+  --on: #0d1c13;
+  --line: #33443a;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.5 system-ui, -apple-system, sans-serif;
+}
+
+main {
+  max-width: 32rem;
+  margin: auto;
+  padding: 1.25rem;
+}
+
+h1 {
+  font-size: 1.6rem;
+  margin: 0 0 .25rem;
+  font-weight: 700;
+}
+
+.sub {
+  color: var(--soft);
+  margin: 0 0 1.5rem;
+  font-size: 0.95rem;
+}
+
+.btn {
+  display: block;
+  width: 100%;
+  text-align: center;
+  padding: 0.9rem;
+  border-radius: 12px;
+  border: 0;
+  background: var(--acc);
+  color: var(--on);
+  font: 600 1rem system-ui;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn.secondary {
+  background: transparent;
+  border: 1.5px solid var(--line);
+  color: var(--ink);
+  margin-top: 0.6rem;
+}
+
+#file {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.preview {
+  width: 100%;
+  max-height: 22rem;
+  object-fit: cover;
+  border-radius: 16px;
+  margin: 1rem 0;
+  background: var(--card);
+  border: 1px solid var(--line);
+}
+
+[hidden] { display: none !important; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 1rem 1.1rem;
+  margin: 0.7rem 0;
+}
+
+.score-box {
+  text-align: center;
+  padding: 1.4rem 1rem;
+  margin: 1rem 0;
+}
+
+.score-number {
+  font-size: 3.4rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  margin: 0;
+}
+
+.score-range {
+  color: var(--soft);
+  font-size: 1rem;
+  margin-top: 0.3rem;
+}
+
+.label {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--soft);
+  margin-bottom: 0.25rem;
+}
+
+.desglose-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.95rem;
+}
+
+.desglose-item:last-child {
+  border-bottom: none;
+}
+
+.desglose-item strong {
+  min-width: 7.5rem;
+  color: var(--soft);
+  font-weight: 500;
+}
+
+.list {
+  margin: 0.4rem 0 0;
+  padding-left: 1.1rem;
+}
+
+.list li {
+  margin: 0.25rem 0;
+}
+
+.indicacion {
+  margin-top: 0.8rem;
+}
+
+.indicacion h3 {
+  margin: 0 0 0.35rem;
+  font-size: 0.95rem;
+  color: var(--acc);
+}
+
+.indicacion p {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.nota {
+  font-size: 0.88rem;
+  color: var(--soft);
+  margin-top: 1rem;
+  font-style: italic;
+}
+
+.loading {
+  text-align: center;
+  padding: 2rem 1rem;
+  color: var(--soft);
+}
+
+.error {
+  background: color-mix(in srgb, var(--danger) 12%, var(--card));
+  border: 1px solid color-mix(in srgb, var(--danger) 35%, var(--line));
+  color: var(--danger);
+  border-radius: 12px;
+  padding: 0.9rem 1rem;
+  margin: 1rem 0;
+}
+
+.footer {
+  text-align: center;
+  margin-top: 2.5rem;
+  font-size: 0.8rem;
+  color: var(--soft);
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>Análisis Facial</h1>
+  <p class="sub">Sube una foto frontal clara para obtener una evaluación de estructura y recomendaciones precisas.</p>
+
+  <input type="file" id="file" accept="image/*" capture="user">
+  <label for="file" class="btn" id="btn-subir">Seleccionar foto</label>
+
+  <img id="preview" class="preview" hidden alt="Vista previa">
+
+  <button class="btn" id="analizar" hidden disabled>Analizar foto</button>
+  <button class="btn secondary" id="otra" hidden>Elegir otra foto</button>
+
+  <div id="loading" class="loading" hidden>
+    Analizando estructura facial…
+  </div>
+
+  <div id="error" class="error" hidden></div>
+
+  <div id="resultado" hidden>
+    <div class="card score-box">
+      <div class="label">Puntuación estimada</div>
+      <p class="score-number" id="score">—</p>
+      <div class="score-range" id="rango"></div>
+    </div>
+
+    <div class="card">
+      <div class="label">Desglose</div>
+      <div id="desglose"></div>
+    </div>
+
+    <div class="card">
+      <div class="label">Puntos fuertes</div>
+      <ul class="list" id="fuertes"></ul>
+    </div>
+
+    <div class="card">
+      <div class="label">Puntos a mejorar</div>
+      <ul class="list" id="debiles"></ul>
+    </div>
+
+    <div class="card">
+      <div class="label">Indicaciones precisas</div>
+      
+      <div class="indicacion">
+        <h3>Posición de la lengua</h3>
+        <p id="ind-lengua"></p>
+      </div>
+
+      <div class="indicacion">
+        <h3>Presión</h3>
+        <p id="ind-presion"></p>
+      </div>
+
+      <div class="indicacion">
+        <h3>Masticación</h3>
+        <p id="ind-masticacion"></p>
+      </div>
+
+      <div class="indicacion">
+        <h3>Postura</h3>
+        <p id="ind-postura"></p>
+      </div>
+    </div>
+
+    <p class="nota" id="nota"></p>
+  </div>
+
+  <p class="footer">Análisis orientativo. No sustituye evaluación profesional.</p>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const fileInput = $("file");
+const preview = $("preview");
+const btnAnalizar = $("analizar");
+const btnOtra = $("otra");
+const btnSubir = $("btn-subir");
+const loading = $("loading");
+const errorBox = $("error");
+const resultado = $("resultado");
+
+let selectedFile = null;
+
+fileInput.addEventListener("change", e => {
+  const f = e.target.files[0];
+  if (!f) return;
+
+  selectedFile = f;
+  preview.src = URL.createObjectURL(f);
+  preview.hidden = false;
+  btnAnalizar.hidden = false;
+  btnAnalizar.disabled = false;
+  btnOtra.hidden = false;
+  btnSubir.hidden = true;
+  resultado.hidden = true;
+  errorBox.hidden = true;
+});
+
+btnOtra.addEventListener("click", () => {
+  fileInput.value = "";
+  selectedFile = null;
+  preview.hidden = true;
+  btnAnalizar.hidden = true;
+  btnOtra.hidden = true;
+  btnSubir.hidden = false;
+  resultado.hidden = true;
+  errorBox.hidden = true;
+  loading.hidden = true;
+});
+
+btnAnalizar.addEventListener("click", async () => {
+  if (!selectedFile) return;
+
+  btnAnalizar.disabled = true;
+  loading.hidden = false;
+  errorBox.hidden = true;
+  resultado.hidden = true;
+
+  try {
+    const buffer = await selectedFile.arrayBuffer();
+    const res = await fetch("/api/analizar", {
+      method: "POST",
+      headers: { "Content-Type": "application/octet-stream" },
+      body: buffer
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      throw new Error(data.error || "Error al analizar");
+    }
+
+    // Rellenar resultados
+    $("score").textContent = data.puntuacion?.toFixed?.(1) ?? data.puntuacion ?? "—";
+    $("rango").textContent = data.rango ? `Rango: ${data.rango}` : "";
+
+    // Desglose
+    const des = data.desglose || {};
+    const labels = {
+      armonia: "Armonía",
+      ojos: "Ojos",
+      mandibula_menton: "Mandíbula / Mentón",
+      pomulos: "Pómulos",
+      tejido_blando: "Tejido blando",
+      simetria: "Simetría"
+    };
+
+    $("desglose").innerHTML = Object.entries(labels)
+      .map(([key, label]) => `
+        <div class="desglose-item">
+          <strong>${label}</strong>
+          <span>${des[key] || "—"}</span>
+        </div>
+      `).join("");
+
+    // Listas
+    $("fuertes").innerHTML = (data.puntos_fuertes || []).map(p => `<li>${p}</li>`).join("") || "<li>—</li>";
+    $("debiles").innerHTML = (data.puntos_debiles || []).map(p => `<li>${p}</li>`).join("") || "<li>—</li>";
+
+    // Indicaciones
+    const ind = data.indicaciones || {};
+    $("ind-lengua").textContent = ind.lengua || "—";
+    $("ind-presion").textContent = ind.presion || "—";
+    $("ind-masticacion").textContent = ind.masticacion || "—";
+    $("ind-postura").textContent = ind.postura || "—";
+
+    $("nota").textContent = data.nota || "";
+
+    resultado.hidden = false;
+  } catch (err) {
+    errorBox.textContent = err.message || "No se pudo analizar la foto";
+    errorBox.hidden = false;
+  } finally {
+    loading.hidden = true;
+    btnAnalizar.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
