@@ -32,17 +32,6 @@
   }
 }
 
-:root[data-theme="dark"] {
-  --bg: #101813;
-  --card: #19241d;
-  --ink: #e8f0ea;
-  --soft: #a3b5a8;
-  --acc: #7fd1a4;
-  --on: #0d1c13;
-  --line: #33443a;
-  color-scheme: dark;
-}
-
 * { box-sizing: border-box; }
 
 body {
@@ -81,7 +70,6 @@ h1 {
   color: var(--on);
   font: 600 1rem system-ui;
   cursor: pointer;
-  transition: opacity 0.15s;
 }
 
 .btn:disabled {
@@ -308,26 +296,72 @@ const loading = $("loading");
 const errorBox = $("error");
 const resultado = $("resultado");
 
-let selectedFile = null;
+let jpegBlob = null;
 
-fileInput.addEventListener("change", e => {
+function toJPEG(file) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      const maxSize = 1280;
+      let w = img.width;
+      let h = img.height;
+
+      if (w > maxSize || h > maxSize) {
+        if (w > h) {
+          h = Math.round(h * maxSize / w);
+          w = maxSize;
+        } else {
+          w = Math.round(w * maxSize / h);
+          h = maxSize;
+        }
+      }
+
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, w, h);
+
+      canvas.toBlob(blob => {
+        URL.revokeObjectURL(url);
+        if (!blob) return reject(new Error("No se pudo convertir la imagen"));
+        resolve(blob);
+      }, "image/jpeg", 0.88);
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error("No se pudo leer la imagen"));
+    };
+    img.src = url;
+  });
+}
+
+fileInput.addEventListener("change", async e => {
   const f = e.target.files[0];
   if (!f) return;
 
-  selectedFile = f;
   preview.src = URL.createObjectURL(f);
   preview.hidden = false;
   btnAnalizar.hidden = false;
-  btnAnalizar.disabled = false;
+  btnAnalizar.disabled = true;
   btnOtra.hidden = false;
   btnSubir.hidden = true;
   resultado.hidden = true;
   errorBox.hidden = true;
+
+  try {
+    jpegBlob = await toJPEG(f);
+    btnAnalizar.disabled = false;
+  } catch (err) {
+    errorBox.textContent = err.message;
+    errorBox.hidden = false;
+  }
 });
 
 btnOtra.addEventListener("click", () => {
   fileInput.value = "";
-  selectedFile = null;
+  jpegBlob = null;
   preview.hidden = true;
   btnAnalizar.hidden = true;
   btnOtra.hidden = true;
@@ -338,7 +372,7 @@ btnOtra.addEventListener("click", () => {
 });
 
 btnAnalizar.addEventListener("click", async () => {
-  if (!selectedFile) return;
+  if (!jpegBlob) return;
 
   btnAnalizar.disabled = true;
   loading.hidden = false;
@@ -346,7 +380,7 @@ btnAnalizar.addEventListener("click", async () => {
   resultado.hidden = true;
 
   try {
-    const buffer = await selectedFile.arrayBuffer();
+    const buffer = await jpegBlob.arrayBuffer();
     const res = await fetch("/api/analizar", {
       method: "POST",
       headers: { "Content-Type": "application/octet-stream" },
@@ -359,11 +393,11 @@ btnAnalizar.addEventListener("click", async () => {
       throw new Error(data.error || "Error al analizar");
     }
 
-    // Rellenar resultados
-    $("score").textContent = data.puntuacion?.toFixed?.(1) ?? data.puntuacion ?? "—";
+    $("score").textContent = typeof data.puntuacion === "number" 
+      ? data.puntuacion.toFixed(1) 
+      : (data.puntuacion ?? "—");
     $("rango").textContent = data.rango ? `Rango: ${data.rango}` : "";
 
-    // Desglose
     const des = data.desglose || {};
     const labels = {
       armonia: "Armonía",
@@ -382,11 +416,9 @@ btnAnalizar.addEventListener("click", async () => {
         </div>
       `).join("");
 
-    // Listas
     $("fuertes").innerHTML = (data.puntos_fuertes || []).map(p => `<li>${p}</li>`).join("") || "<li>—</li>";
     $("debiles").innerHTML = (data.puntos_debiles || []).map(p => `<li>${p}</li>`).join("") || "<li>—</li>";
 
-    // Indicaciones
     const ind = data.indicaciones || {};
     $("ind-lengua").textContent = ind.lengua || "—";
     $("ind-presion").textContent = ind.presion || "—";

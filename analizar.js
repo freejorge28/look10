@@ -1,12 +1,12 @@
-const MODELO = "gemini-3.5-flash-lite";
+const MODELO = "gemini-2.0-flash";
 
 const PROMPT_FACIAL = `Eres un analista de estructura facial. Analiza la foto del rostro de la persona.
 
-Responde ÚNICAMENTE en JSON con esta estructura exacta:
+Responde ÚNICAMENTE con un JSON válido que tenga exactamente esta estructura:
 
 {
-  "puntuacion": número entre 0 y 8 (donde 4 es el promedio),
-  "rango": "ejemplo 3.8-4.2",
+  "puntuacion": 4.1,
+  "rango": "3.9-4.3",
   "desglose": {
     "armonia": "comentario breve",
     "ojos": "comentario breve",
@@ -18,79 +18,92 @@ Responde ÚNICAMENTE en JSON con esta estructura exacta:
   "puntos_fuertes": ["punto 1", "punto 2"],
   "puntos_debiles": ["punto 1", "punto 2"],
   "indicaciones": {
-    "lengua": "Instrucciones exactas y detalladas de dónde y cómo colocar la lengua, con qué presión y durante cuánto tiempo",
-    "presion": "Dónde exactamente aplicar presión (con lengua o dedos) y de qué forma",
-    "masticacion": "Qué zona de la mandíbula activar, con qué lado, intensidad y frecuencia",
+    "lengua": "Instrucciones exactas de dónde y cómo colocar la lengua, con qué presión",
+    "presion": "Dónde exactamente aplicar presión y de qué forma",
+    "masticacion": "Qué zona de la mandíbula activar, intensidad y frecuencia",
     "postura": "Indicaciones de postura de cabeza y cuello"
   },
-  "nota": "Una frase sobre la calidad de la foto o limitaciones del análisis"
+  "nota": "Una frase sobre la calidad de la foto"
 }
 
-Sé directo, específico y localizado en las indicaciones (ejemplo: “coloca la punta de la lengua justo detrás de los dientes frontales superiores y presiona hacia arriba…”).
-No uses lenguaje motivacional. No inventes cambios. Si la foto no es frontal o tiene mala luz, dilo en la nota.`;
-
-const CHAT = `Eres un asistente de análisis facial y desarrollo de estructura. Responde en español, breve y claro (máximo 6 frases). 
-Da indicaciones técnicas sobre postura de lengua, masticación y presión. 
-No des consejos médicos. Si la persona menciona dolor intenso, molestias fuertes o quiere resultados extremos, recomienda consultar a un profesional. 
-Responde solo JSON: {"comentario":"texto"}.`;
+Sé directo y específico. No uses lenguaje motivacional. Si la foto no es buena, dilo en la nota.`;
 
 async function preguntar(parts) {
   const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODELO}:generateContent`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
-    body: JSON.stringify({ 
-      contents: [{ parts }], 
-      generationConfig: { responseMimeType: "application/json" } 
+    headers: {
+      "Content-Type": "application/json",
+      "x-goog-api-key": process.env.GEMINI_API_KEY
+    },
+    body: JSON.stringify({
+      contents: [{ parts }],
+      generationConfig: {
+        responseMimeType: "application/json",
+        temperature: 0.4
+      }
     })
   });
+
   const data = await r.json();
+
   if (!r.ok) {
-    console.error(data);
-    throw new Error("El servicio de IA respondió " + r.status);
+    console.error(JSON.stringify(data, null, 2));
+    throw new Error(data?.error?.message || "El servicio de IA respondió " + r.status);
   }
-  const texto = (data.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("");
-  if (!texto) throw new Error("La IA no dio respuesta");
+
+  const texto = (data.candidates?.[0]?.content?.parts || [])
+    .map(p => p.text || "")
+    .join("")
+    .trim();
+
+  if (!texto) throw new Error("La IA no devolvió texto");
+
   try {
     return JSON.parse(texto);
-  } catch {
-    return { comentario: texto };
+  } catch (e) {
+    console.error("Respuesta no es JSON válido:", texto);
+    throw new Error("La respuesta de la IA no tiene el formato correcto");
   }
 }
 
 export function GET() {
-  return Response.json({ 
-    version: "facial-analysis", 
-    clave: Boolean(process.env.GEMINI_API_KEY), 
-    modelo: MODELO 
+  return Response.json({
+    version: "facial-v2",
+    clave: Boolean(process.env.GEMINI_API_KEY),
+    modelo: MODELO
   });
 }
 
-const foto64 = data => ({ inline_data: { mime_type: "image/jpeg", data } });
-
 export async function POST(request) {
-  const cuerpo = Buffer.from(await request.arrayBuffer());
-  if (!cuerpo.length || cuerpo.length > 4_000_000) {
-    return Response.json({ error: "Foto vacía o demasiado grande" }, { status: 400 });
-  }
-
   try {
-    if (request.headers.get("content-type") === "application/json") {
-      const { chat } = JSON.parse(cuerpo.toString());
-      if (chat) {
-        return Response.json(await preguntar([
-          { text: CHAT + "\nConversación:\n" + JSON.stringify(chat.slice(-10)) }
-        ]));
-      }
+    const buffer = Buffer.from(await request.arrayBuffer());
+
+    if (!buffer.length) {
+      return Response.json({ error: "No se recibió ninguna imagen" }, { status: 400 });
     }
 
-    // Análisis de foto facial
-    return Response.json(await preguntar([
+    if (buffer.length > 4_500_000) {
+      return Response.json({ error: "La imagen es demasiado grande" }, { status: 400 });
+    }
+
+    const base64 = buffer.toString("base64");
+
+    const resultado = await preguntar([
       { text: PROMPT_FACIAL },
-      foto64(cuerpo.toString("base64"))
-    ]));
+      {
+        inline_data: {
+          mime_type: "image/jpeg",
+          data: base64
+        }
+      }
+    ]);
+
+    return Response.json(resultado);
 
   } catch (e) {
     console.error(e);
-    return Response.json({ error: e.message || "La IA no pudo responder" }, { status: 502 });
+    return Response.json({
+      error: e.message || "No se pudo analizar la foto"
+    }, { status: 502 });
   }
 }
